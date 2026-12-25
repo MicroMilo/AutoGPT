@@ -321,8 +321,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11"]
-        test-shard: [copilot-sdk-1]
+        python-version: ["3.12"]
+        test-shard: [copilot-4]
         gc-mode: [as-it-is, freeze]
         try: [1, 2]
     runs-on: ubuntu-latest

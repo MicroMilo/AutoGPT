@@ -46,11 +46,15 @@ def pytest_collection_finish(session):
 def pytest_runtest_logstart(nodeid, location):
     now["test"] = nodeid
     now["n"] += 1
+    if "test_an_expert_runs_only_with" in nodeid:
+        slow[nodeid] = now["n"]
 
 
 def pytest_terminal_summary(terminalreporter):
     w = terminalreporter.write_line
     w(f"GCWATCH tests={now['n']} collections={total} seconds={[round(s, 1) for s in spent]} frozen={gc.get_freeze_count()}")
+    for t, n in slow.items():
+        w(f"GCWATCH watched test {n} {t}")
     for n, t, g, s, c in pauses:
         if s >= 0.15:
             w(f"GCWATCH pause gen{g} {s:.3f}s test {n} {t} collected {c}")
