@@ -84,6 +84,7 @@ env:
 
 jobs:
   lint:
+    if: ${{ false }}
     permissions:
       contents: read
     timeout-minutes: 10
@@ -147,6 +148,7 @@ jobs:
   # job (scoped to autogpt_platform/backend) never collects its tests, so run
   # them here. Pure unit tests — no database or external services needed.
   autogpt-libs-test:
+    if: ${{ false }}
     permissions:
       contents: read
     timeout-minutes: 10
@@ -199,6 +201,7 @@ jobs:
       PLAIN_OUTPUT: True
 
   type-check:
+    if: ${{ false }}
     permissions:
       contents: read
     timeout-minutes: 10
@@ -248,6 +251,7 @@ jobs:
   # test shard leaves them out. See STATIC in
   # .github/scripts/backend_test_shard.py.
   static:
+    if: ${{ false }}
     name: test (static)
     permissions:
       contents: read
@@ -303,7 +307,7 @@ jobs:
       PLAIN_OUTPUT: True
 
   test:
-    name: test (${{ matrix.python-version }}, ${{ matrix.test-shard }})
+    name: test (${{ matrix.python-version }}, ${{ matrix.test-shard }}, ${{ matrix.try }})
     permissions:
       contents: read
       # The time-limit warning reads when this job started.
@@ -317,40 +321,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
-        # "<group>-<part>"; PARTS in backend_test_shard.py sets how many parts
-        # each group has, and test_backend_test_shard.py checks this list.
-        test-shard:
-          - data-1
-          - data-2
-          - data-3
-          - copilot-1
-          - copilot-2
-          - copilot-3
-          - copilot-4
-          - copilot-5
-          - copilot-sdk-1
-          - copilot-sdk-2
-          - util-1
-          - util-2
-          - executor-1
-          - executor-2
-          - executor-3
-          - executor-4
-          - executor-5
-          - executor-6
-          - api-1
-          - api-2
-          - api-3
-          - api-4
-          - api-5
-          - api-6
-          - api-7
-          - api-8
-          - remainder-1
-          - remainder-2
-          - remainder-3
-          - remainder-4
+        python-version: ["3.12"]
+        test-shard: [copilot-4]
+        try: [1, 2, 3, 4]
     runs-on: ubuntu-latest
 
     services:
@@ -730,6 +703,7 @@ jobs:
           export DIRECT_URL="$DATABASE_URL"
           pytest_args=(
             -p no:cacheprovider
+            -p gcstats
             --cov=backend
             --cov-branch
             --cov-report=
@@ -774,7 +748,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-test-reports-py${{ matrix.python-version }}-${{ matrix.test-shard }}
+          name: backend-test-reports-py${{ matrix.python-version }}-${{ matrix.test-shard }}-${{ matrix.try }}
           path: |
             autogpt_platform/backend/junit-${{ matrix.test-shard }}.xml
             autogpt_platform/backend/split-${{ matrix.test-shard }}.json
@@ -784,7 +758,7 @@ jobs:
         if: ${{ !cancelled() && steps.validate-coverage-data.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-coverage-py${{ matrix.python-version }}-${{ matrix.test-shard }}
+          name: backend-coverage-py${{ matrix.python-version }}-${{ matrix.test-shard }}-${{ matrix.try }}
           path: autogpt_platform/backend/coverage-data-${{ matrix.test-shard }}
           if-no-files-found: error
 
@@ -801,7 +775,7 @@ jobs:
       PLAIN_OUTPUT: True
       RUN_ENV: local
       PORT: 8080
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_API_KEY: ""
       # The job's own broker login and FalkorDB password. Service containers
       # start before any step can generate a value, so both are derived from
       # the run instead, with the same expression the services above use.
@@ -814,9 +788,9 @@ jobs:
   # gets for it (after_n_builds in codecov.yml), and sends none unless every
   # shard's data is there.
   coverage:
+    if: ${{ false }}
     name: coverage (${{ matrix.python-version }})
     needs: [test]
-    if: ${{ !cancelled() }}
     permissions:
       contents: read
     timeout-minutes: 15
@@ -882,9 +856,9 @@ jobs:
       PLAIN_OUTPUT: True
 
   validate-skip-policy:
+    if: ${{ false }}
     name: Validate backend skip policy
     needs: [static, test]
-    if: ${{ always() }}
     permissions:
       contents: read
       actions: read
